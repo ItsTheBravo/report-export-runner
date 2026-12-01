@@ -1,0 +1,39 @@
+{
+ "data": "synthetic_sales.csv",
+ "decks": [
+  {
+   "name": "weekly-north",
+   "region": "North",
+   "weeks": [
+    "W5",
+    "W6",
+    "W7",
+    "W8"
+   ]
+  },
+  {
+   "name": "weekly-south",
+   "region": "South",
+   "weeks": [
+    "W5",
+    "W6",
+    "W7",
+    "W8"
+   ]
+  },
+  {
+   "name": "weekly-east",
+   "region": "East",
+   "weeks": [
+    "W1",
+    "W2",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "W8"
+   ]
+  }
+ ]
+}

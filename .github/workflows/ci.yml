@@ -1,0 +1,26 @@
+# Runs the tests on each push and pull request, including one real render of a synthetic deck in headless Chromium.
+# Reads no data and signs in to nothing.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt pytest
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m compileall -q export_runner tests
+      - run: python -m pytest -q
