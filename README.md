@@ -1,5 +1,7 @@
 # report-export-runner
 
+[![CI](https://github.com/ItsTheBravo/report-export-runner/actions/workflows/ci.yml/badge.svg)](https://github.com/ItsTheBravo/report-export-runner/actions/workflows/ci.yml) [![Runs from a clean clone](https://github.com/ItsTheBravo/report-export-runner/actions/workflows/run-from-clone.yml/badge.svg)](https://github.com/ItsTheBravo/report-export-runner/actions/workflows/run-from-clone.yml)
+
 Export a batch of report decks to PDF in headless Chromium, so a weekly reporting run finishes even when the browser
 misbehaves, can be rerun safely after a failure, and leaves a log of what happened.
 
@@ -45,18 +47,46 @@ it twice.
 - The run log holds hashes and counts, never report content.
 - Headless and non-interactive: nothing waits for a person, and a failed batch exits with code 1.
 
-## Run it on the synthetic input
+## What this proves
 
+- Browser automation that survives a flaky browser: readiness waits, a page-count check and bounded retries per chunk, while faults in the report itself fail at once.
+- Safe reruns: each export is keyed by its inputs and written atomically, so rerunning a half-finished batch renders only what is missing.
+- Something an operator can run: a JSON-lines run log with timings and every failed attempt, and exit code 1 when a batch fails.
+
+## How to run it
+
+You need Git and Python 3.12.
+
+**Windows (PowerShell)**
 ```powershell
-python -m pip install -r requirements.txt
+git clone https://github.com/ItsTheBravo/report-export-runner.git
+cd report-export-runner
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt pytest
 python -m playwright install chromium
-python -m export_runner examples/decks.json --out out                       # renders three decks; out/export_runs.jsonl
-python -m export_runner examples/decks.json --out out                       # again: every deck reused
-python -m export_runner examples/decks.json --out out-flaky --simulate-flaky # first attempts fail on purpose; retried
+python -m export_runner examples/decks.json --out out                        # three decks; out/export_runs.jsonl
+python -m export_runner examples/decks.json --out out                        # again: every deck reused
+python -m export_runner examples/decks.json --out out-flaky --simulate-flaky  # first attempts fail on purpose
+python -m pytest -q
+```
+If PowerShell blocks `Activate.ps1`, skip it and type `.venv\Scripts\python` in place of `python`.
+
+**macOS**
+```bash
+git clone https://github.com/ItsTheBravo/report-export-runner.git
+cd report-export-runner
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt pytest
+python -m playwright install chromium
+python -m export_runner examples/decks.json --out out                        # three decks; out/export_runs.jsonl
+python -m export_runner examples/decks.json --out out                        # again: every deck reused
+python -m export_runner examples/decks.json --out out-flaky --simulate-flaky  # first attempts fail on purpose
 python -m pytest -q
 ```
 
-The synthetic data file is generated on the first run (seeded, so it is the same every time).
+The synthetic data file is generated on the first run (seeded, so it is the same every time). The `run-from-clone` workflow runs these steps on Windows and macOS whenever this section changes.
 
 ## Files
 
@@ -67,3 +97,5 @@ The synthetic data file is generated on the first run (seeded, so it is the same
 | `export_runner/synthetic.py` | The synthetic data and report pages, with charts drawn after the page loads |
 | `export_runner/cli.py` | The batch: one PDF per deck, a summary line per deck |
 | `tests/test_export_runner.py` | Reruns, failure logging, retries through a fake browser, and the routine end to end in a real one |
+
+Built with GitHub Copilot.
